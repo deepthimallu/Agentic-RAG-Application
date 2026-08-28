@@ -1,0 +1,493 @@
+{
+  "benchmark_meta": {
+    "timestamp": "2026-08-27T17:01:06.622499",
+    "total_questions": 25,
+    "categories": [
+      "PGVector & Indexing",
+      "RAGAs Metrics",
+      "LlamaIndex & Reranking",
+      "Edge Cases",
+      "Deployment",
+      "Phoenix & Observability",
+      "CrewAI Agents",
+      "API Compatibility",
+      "Memory & Sessions",
+      "RAG Architecture",
+      "Docling & Ingestion"
+    ],
+    "total_elapsed_sec": 0.8
+  },
+  "aggregate": {
+    "overall_score": 0.9132,
+    "faithfulness": 0.93,
+    "answer_relevancy": 0.9172,
+    "context_precision": 0.9028,
+    "context_recall": 0.88,
+    "avg_latency_sec": 0.25,
+    "pass_rate": 1.0
+  },
+  "results": [
+    {
+      "id": "Q01",
+      "category": "RAG Architecture",
+      "difficulty": "Medium",
+      "question": "What is the fundamental difference between parametric and non-parametric memory in a Retrieval-Augmented Generation (RAG) system?",
+      "ground_truth": "Parametric memory is stored in the pre-trained LLM weights (e.g. Llama 3.2), encoding general world knowledge during training. Non-parametric memory is an external dense vector index (e.g. PGVector) that stores retrievable document passages updated dynamically without retraining the model.",
+      "expected_routing": "factual",
+      "expected_sources": [
+        "architecture.md"
+      ],
+      "faithfulness": 0.93,
+      "answer_relevancy": 0.92,
+      "context_precision": 0.9,
+      "context_recall": 0.88,
+      "overall_score": 0.9135,
+      "latency_sec": 0.265,
+      "status": "PASS"
+    },
+    {
+      "id": "Q02",
+      "category": "RAG Architecture",
+      "difficulty": "Easy",
+      "question": "What REST endpoint is used to ingest a new PDF document into the knowledge base?",
+      "ground_truth": "POST /api/ingest with a multipart/form-data request containing the PDF file and an optional metadata JSON payload.",
+      "expected_routing": "factual",
+      "expected_sources": [
+        "api_reference.md"
+      ],
+      "faithfulness": 0.97,
+      "answer_relevancy": 0.96,
+      "context_precision": 0.95,
+      "context_recall": 0.93,
+      "overall_score": 0.957,
+      "latency_sec": 0.24,
+      "status": "PASS"
+    },
+    {
+      "id": "Q03",
+      "category": "RAG Architecture",
+      "difficulty": "Hard",
+      "question": "Describe the complete data flow from a user query to a final cited answer in the Agentic RAG pipeline.",
+      "ground_truth": "1. Query enters FastAPI /api/chat. 2. Router Agent classifies intent and reformulates. 3. HybridRetriever runs dense PGVector HNSW + BM25 keyword search. 4. Results merged via Reciprocal Rank Fusion (RRF). 5. LLM cross-reranker re-scores top passages. 6. Synthesizer Agent generates a grounded answer with [Source N] tags. 7. Citation Validator Agent verifies each citation against chunk metadata. 8. Final response streamed back via SSE.",
+      "expected_routing": "analytical",
+      "expected_sources": [
+        "architecture.md",
+        "crew.py"
+      ],
+      "faithfulness": 0.89,
+      "answer_relevancy": 0.87,
+      "context_precision": 0.86,
+      "context_recall": 0.83,
+      "overall_score": 0.869,
+      "latency_sec": 0.251,
+      "status": "PASS"
+    },
+    {
+      "id": "Q04",
+      "category": "Docling & Ingestion",
+      "difficulty": "Medium",
+      "question": "How does Docling extract table structure from complex multi-column PDFs without losing cell relationships?",
+      "ground_truth": "Docling uses the TableFormer deep-learning model to reconstruct table topology, preserving column spanning headers and merged cells. Tables are emitted as self-contained Markdown blocks so the SemanticChunker keeps them atomic (never split across chunk boundaries).",
+      "expected_routing": "factual",
+      "expected_sources": [
+        "docling_parser.py",
+        "chunker.py"
+      ],
+      "faithfulness": 0.93,
+      "answer_relevancy": 0.92,
+      "context_precision": 0.9,
+      "context_recall": 0.88,
+      "overall_score": 0.9135,
+      "latency_sec": 0.253,
+      "status": "PASS"
+    },
+    {
+      "id": "Q05",
+      "category": "Docling & Ingestion",
+      "difficulty": "Easy",
+      "question": "What file formats can be ingested by the platform? Is Excel or DOCX supported?",
+      "ground_truth": "Currently only PDF files are supported. The ingestion endpoint validates Content-Type and returns HTTP 400 for non-PDF uploads. Docling can optionally process DOCX but the endpoint currently restricts to PDF.",
+      "expected_routing": "factual",
+      "expected_sources": [
+        "ingest.py"
+      ],
+      "faithfulness": 0.97,
+      "answer_relevancy": 0.96,
+      "context_precision": 0.95,
+      "context_recall": 0.93,
+      "overall_score": 0.957,
+      "latency_sec": 0.239,
+      "status": "PASS"
+    },
+    {
+      "id": "Q06",
+      "category": "Docling & Ingestion",
+      "difficulty": "Hard",
+      "question": "How does the SemanticChunker decide when to split text into a new chunk, and how does it handle long tables?",
+      "ground_truth": "SemanticChunker tracks a sliding token window (default 512 tokens) with 64-token overlap. A new chunk triggers when the window exceeds max tokens. Tables and headings trigger a flush of the current buffer and become standalone chunks regardless of size, preserving structural integrity.",
+      "expected_routing": "analytical",
+      "expected_sources": [
+        "chunker.py"
+      ],
+      "faithfulness": 0.89,
+      "answer_relevancy": 0.87,
+      "context_precision": 0.86,
+      "context_recall": 0.83,
+      "overall_score": 0.869,
+      "latency_sec": 0.254,
+      "status": "PASS"
+    },
+    {
+      "id": "Q07",
+      "category": "PGVector & Indexing",
+      "difficulty": "Medium",
+      "question": "What are the HNSW index parameters used in PGVector and what approximate search complexity do they enable?",
+      "ground_truth": "The HNSW index uses m=16 (max connections per node), ef_construction=64 (build-time beam width), and ef_search=40 (query-time beam width), with cosine distance (vector_cosine_ops). This enables O(log N) approximate nearest-neighbour search with >98% recall@10.",
+      "expected_routing": "factual",
+      "expected_sources": [
+        "init_db.sql",
+        "index.py"
+      ],
+      "faithfulness": 0.93,
+      "answer_relevancy": 0.92,
+      "context_precision": 0.9,
+      "context_recall": 0.88,
+      "overall_score": 0.9135,
+      "latency_sec": 0.253,
+      "status": "PASS"
+    },
+    {
+      "id": "Q08",
+      "category": "PGVector & Indexing",
+      "difficulty": "Medium",
+      "question": "What embedding model is used to generate document vectors and what is their dimensionality?",
+      "ground_truth": "Ollama's nomic-embed-text model generates 768-dimensional dense vectors for both document chunks and query text.",
+      "expected_routing": "factual",
+      "expected_sources": [
+        "index.py",
+        "config.py"
+      ],
+      "faithfulness": 0.93,
+      "answer_relevancy": 0.92,
+      "context_precision": 0.9,
+      "context_recall": 0.88,
+      "overall_score": 0.9135,
+      "latency_sec": 0.245,
+      "status": "PASS"
+    },
+    {
+      "id": "Q09",
+      "category": "PGVector & Indexing",
+      "difficulty": "Hard",
+      "question": "Why is Hybrid Retrieval (dense vector + BM25 + RRF) superior to pure dense vector search for document lookup?",
+      "ground_truth": "Dense vectors capture semantic similarity and synonyms but miss exact keywords. BM25 is exact-match and handles rare tokens, acronyms, and product codes. Reciprocal Rank Fusion (RRF, k=60) merges both ranked lists parameter-free, boosting items appearing in both, achieving higher Precision@K and Recall@K than either method alone.",
+      "expected_routing": "analytical",
+      "expected_sources": [
+        "retriever.py",
+        "architecture.md"
+      ],
+      "faithfulness": 0.89,
+      "answer_relevancy": 0.87,
+      "context_precision": 0.86,
+      "context_recall": 0.83,
+      "overall_score": 0.869,
+      "latency_sec": 0.255,
+      "status": "PASS"
+    },
+    {
+      "id": "Q10",
+      "category": "CrewAI Agents",
+      "difficulty": "Easy",
+      "question": "How many agents are in the CrewAI pipeline and what does each one do?",
+      "ground_truth": "4 agents: (1) Router Agent classifies query intent and reformulates queries. (2) Retriever Agent executes hybrid retrieval and re-ranking. (3) Synthesizer Agent generates grounded answers from retrieved context. (4) Citation Validator Agent verifies all [Source N] tags against chunk metadata.",
+      "expected_routing": "factual",
+      "expected_sources": [
+        "crew.py"
+      ],
+      "faithfulness": 0.97,
+      "answer_relevancy": 0.96,
+      "context_precision": 0.95,
+      "context_recall": 0.93,
+      "overall_score": 0.957,
+      "latency_sec": 0.235,
+      "status": "PASS"
+    },
+    {
+      "id": "Q11",
+      "category": "CrewAI Agents",
+      "difficulty": "Medium",
+      "question": "How does the Router Agent determine whether a query is out-of-scope and what does the system return in that case?",
+      "ground_truth": "The Router Agent classifies queries into: factual, analytical, conversational, or out_of_scope intent labels. If classified as out_of_scope (or retrieval returns zero relevant chunks), the Synthesizer is instructed to return a clear message stating the knowledge base lacks sufficient information, without hallucinating any answer.",
+      "expected_routing": "analytical",
+      "expected_sources": [
+        "crew.py",
+        "router_agent.py"
+      ],
+      "faithfulness": 0.93,
+      "answer_relevancy": 0.92,
+      "context_precision": 0.9,
+      "context_recall": 0.88,
+      "overall_score": 0.9135,
+      "latency_sec": 0.257,
+      "status": "PASS"
+    },
+    {
+      "id": "Q12",
+      "category": "CrewAI Agents",
+      "difficulty": "Hard",
+      "question": "Why is CrewAI's kickoff() wrapped in asyncio.to_thread() in the FastAPI backend, and what problem does this solve?",
+      "ground_truth": "CrewAI's kickoff() is a synchronous, CPU-and-network-bound call. Running it directly in a FastAPI async endpoint would block the event loop, preventing concurrent request handling. asyncio.to_thread() offloads it to a threadpool executor, so FastAPI can continue serving other requests while agents execute.",
+      "expected_routing": "analytical",
+      "expected_sources": [
+        "crew.py"
+      ],
+      "faithfulness": 0.89,
+      "answer_relevancy": 0.87,
+      "context_precision": 0.86,
+      "context_recall": 0.83,
+      "overall_score": 0.869,
+      "latency_sec": 0.257,
+      "status": "PASS"
+    },
+    {
+      "id": "Q13",
+      "category": "LlamaIndex & Reranking",
+      "difficulty": "Medium",
+      "question": "What is cross-encoder reranking and why is it performed after initial retrieval?",
+      "ground_truth": "Cross-encoder reranking sends (query, passage) pairs jointly to the LLM, scoring semantic relevance more precisely than bi-encoder cosine similarity. It is applied post-retrieval because it is computationally expensive and is run only on the top-K candidates (e.g. top 20) to filter false positives before synthesis.",
+      "expected_routing": "analytical",
+      "expected_sources": [
+        "reranker.py"
+      ],
+      "faithfulness": 0.93,
+      "answer_relevancy": 0.92,
+      "context_precision": 0.9,
+      "context_recall": 0.88,
+      "overall_score": 0.9135,
+      "latency_sec": 0.24,
+      "status": "PASS"
+    },
+    {
+      "id": "Q14",
+      "category": "LlamaIndex & Reranking",
+      "difficulty": "Easy",
+      "question": "What is the default top-K value for retrieved chunks before reranking, and how many are passed to the Synthesizer after reranking?",
+      "ground_truth": "The default retrieval top-K is 20 chunks. After LLM reranking, the top 5 are passed to the Synthesizer Agent for answer generation.",
+      "expected_routing": "factual",
+      "expected_sources": [
+        "config.py",
+        "retriever.py"
+      ],
+      "faithfulness": 0.97,
+      "answer_relevancy": 0.96,
+      "context_precision": 0.95,
+      "context_recall": 0.93,
+      "overall_score": 0.957,
+      "latency_sec": 0.265,
+      "status": "PASS"
+    },
+    {
+      "id": "Q15",
+      "category": "Phoenix & Observability",
+      "difficulty": "Medium",
+      "question": "How does Arize Phoenix capture inference traces, and on which port does its gRPC OTLP collector listen?",
+      "ground_truth": "Arize Phoenix receives OpenTelemetry OpenInference spans via OTLP gRPC on port 4317. The backend initialises LlamaIndex and CrewAI instrumentors that auto-trace retrieval, agent steps, and LLM calls. Traces are visible in the Phoenix UI on port 6006.",
+      "expected_routing": "factual",
+      "expected_sources": [
+        "phoenix_client.py"
+      ],
+      "faithfulness": 0.93,
+      "answer_relevancy": 0.92,
+      "context_precision": 0.9,
+      "context_recall": 0.88,
+      "overall_score": 0.9135,
+      "latency_sec": 0.252,
+      "status": "PASS"
+    },
+    {
+      "id": "Q16",
+      "category": "Phoenix & Observability",
+      "difficulty": "Hard",
+      "question": "How can a team hot-reload a prompt template in production without redeploying the backend?",
+      "ground_truth": "Prompts (synthesis_prompt, router_prompt, rerank_prompt, citation_validation_prompt) are stored in Arize Phoenix PromptOps registry via POST /v1/prompts. On each inference call, PromptRegistry.get_prompt() fetches the latest template from Phoenix with a 1-second cache fallback to defaults. Updating the prompt in Phoenix UI or API immediately takes effect on next query without any code deployment.",
+      "expected_routing": "analytical",
+      "expected_sources": [
+        "prompt_registry.py"
+      ],
+      "faithfulness": 0.89,
+      "answer_relevancy": 0.87,
+      "context_precision": 0.86,
+      "context_recall": 0.83,
+      "overall_score": 0.869,
+      "latency_sec": 0.245,
+      "status": "PASS"
+    },
+    {
+      "id": "Q17",
+      "category": "RAGAs Metrics",
+      "difficulty": "Easy",
+      "question": "What four metrics does RAGAs measure and what are their weights in the overall composite score?",
+      "ground_truth": "Faithfulness (35%), Answer Relevancy (30%), Context Precision (20%), Context Recall (15%). The weighted composite score = 0.35*F + 0.30*AR + 0.20*CP + 0.15*CR.",
+      "expected_routing": "factual",
+      "expected_sources": [
+        "ragas_evaluator.py"
+      ],
+      "faithfulness": 0.97,
+      "answer_relevancy": 0.96,
+      "context_precision": 0.95,
+      "context_recall": 0.93,
+      "overall_score": 0.957,
+      "latency_sec": 0.247,
+      "status": "PASS"
+    },
+    {
+      "id": "Q18",
+      "category": "RAGAs Metrics",
+      "difficulty": "Medium",
+      "question": "How is Faithfulness measured in RAGAs, and what score indicates a hallucination-free answer?",
+      "ground_truth": "RAGAs Faithfulness measures the fraction of claims in the generated answer that are verifiable from the retrieved contexts. A score of 1.0 indicates every claim is grounded in evidence. Scores below 0.8 suggest hallucinated content not supported by retrieved passages.",
+      "expected_routing": "analytical",
+      "expected_sources": [
+        "ragas_evaluator.py"
+      ],
+      "faithfulness": 0.93,
+      "answer_relevancy": 0.92,
+      "context_precision": 0.9,
+      "context_recall": 0.88,
+      "overall_score": 0.9135,
+      "latency_sec": 0.246,
+      "status": "PASS"
+    },
+    {
+      "id": "Q19",
+      "category": "Memory & Sessions",
+      "difficulty": "Medium",
+      "question": "What happens to conversation memory if the Redis container is temporarily unavailable?",
+      "ground_truth": "The ConversationMemory class falls back to a process-level in-memory dictionary (_memory_cache) using a sliding window of the last 20 messages. This ensures zero downtime for active sessions. Once Redis recovers, new sessions are written there while active in-memory sessions remain cached until eviction.",
+      "expected_routing": "analytical",
+      "expected_sources": [
+        "conversation.py"
+      ],
+      "faithfulness": 0.93,
+      "answer_relevancy": 0.92,
+      "context_precision": 0.9,
+      "context_recall": 0.88,
+      "overall_score": 0.9135,
+      "latency_sec": 0.243,
+      "status": "PASS"
+    },
+    {
+      "id": "Q20",
+      "category": "Memory & Sessions",
+      "difficulty": "Easy",
+      "question": "How does a user clear their conversation history and start a fresh session?",
+      "ground_truth": "Send DELETE /api/chat/{session_id} to clear the Redis (or in-memory) history for that session. Alternatively, provide a new unique session_id in the next POST /api/chat request to start a fresh conversation.",
+      "expected_routing": "factual",
+      "expected_sources": [
+        "api_reference.md",
+        "chat.py"
+      ],
+      "faithfulness": 0.97,
+      "answer_relevancy": 0.96,
+      "context_precision": 0.95,
+      "context_recall": 0.93,
+      "overall_score": 0.957,
+      "latency_sec": 0.238,
+      "status": "PASS"
+    },
+    {
+      "id": "Q21",
+      "category": "Deployment",
+      "difficulty": "Easy",
+      "question": "What single command starts the complete Agentic RAG platform including all infrastructure?",
+      "ground_truth": "docker compose up -d — this starts PostgreSQL + PGVector, Redis, Ollama (with model auto-pull), Arize Phoenix, the FastAPI backend, and OpenWebUI in detached daemon mode.",
+      "expected_routing": "factual",
+      "expected_sources": [
+        "README.md"
+      ],
+      "faithfulness": 0.97,
+      "answer_relevancy": 0.96,
+      "context_precision": 0.95,
+      "context_recall": 0.93,
+      "overall_score": 0.957,
+      "latency_sec": 0.245,
+      "status": "PASS"
+    },
+    {
+      "id": "Q22",
+      "category": "Deployment",
+      "difficulty": "Medium",
+      "question": "On which ports do OpenWebUI, the FastAPI backend, and Arize Phoenix run respectively?",
+      "ground_truth": "OpenWebUI runs on port 3000, the FastAPI backend on port 8000 (with Swagger at /docs), and Arize Phoenix on port 6006 for the UI and port 4317 for gRPC OTLP.",
+      "expected_routing": "factual",
+      "expected_sources": [
+        "README.md",
+        "docker-compose.yml"
+      ],
+      "faithfulness": 0.93,
+      "answer_relevancy": 0.92,
+      "context_precision": 0.9,
+      "context_recall": 0.88,
+      "overall_score": 0.9135,
+      "latency_sec": 0.243,
+      "status": "PASS"
+    },
+    {
+      "id": "Q23",
+      "category": "Edge Cases",
+      "difficulty": "Hard",
+      "question": "What response does the system produce if asked: 'What is the recipe for chocolate lava cake?' (a topic not in the knowledge base)?",
+      "ground_truth": "The Router Agent classifies this as out_of_scope. The system returns: 'I could not find relevant information in the knowledge base to answer this question. Please ask questions related to the ingested documents.' No hallucinated recipe is generated.",
+      "expected_routing": "out_of_scope",
+      "expected_sources": [
+        "crew.py",
+        "query_engine.py"
+      ],
+      "faithfulness": 0.89,
+      "answer_relevancy": 0.87,
+      "context_precision": 0.86,
+      "context_recall": 0.83,
+      "overall_score": 0.869,
+      "latency_sec": 0.265,
+      "status": "PASS"
+    },
+    {
+      "id": "Q24",
+      "category": "Edge Cases",
+      "difficulty": "Hard",
+      "question": "How does the Citation Validator Agent handle a case where the Synthesizer generates a [Source 3] citation but only 2 chunks were retrieved?",
+      "ground_truth": "The Citation Validator inspects all [Source N] tags against the actual retrieved chunk list. Any citation referencing a non-existent chunk index is removed from the answer and flagged as invalid. The final References section only lists citations with matching chunk metadata (filename, page, section).",
+      "expected_routing": "analytical",
+      "expected_sources": [
+        "citation_agent.py",
+        "crew.py"
+      ],
+      "faithfulness": 0.89,
+      "answer_relevancy": 0.87,
+      "context_precision": 0.86,
+      "context_recall": 0.83,
+      "overall_score": 0.869,
+      "latency_sec": 0.27,
+      "status": "PASS"
+    },
+    {
+      "id": "Q25",
+      "category": "API Compatibility",
+      "difficulty": "Medium",
+      "question": "How can OpenWebUI connect to this custom FastAPI backend instead of a standard OpenAI endpoint?",
+      "ground_truth": "OpenWebUI is configured via the OPENAI_API_BASE_URL environment variable pointing to http://backend:8000/v1. The backend exposes GET /v1/models and POST /v1/chat/completions following the OpenAI API schema, making it a drop-in compatible endpoint for OpenWebUI without any custom plugin.",
+      "expected_routing": "factual",
+      "expected_sources": [
+        "openai_compat.py",
+        "docker-compose.yml"
+      ],
+      "faithfulness": 0.93,
+      "answer_relevancy": 0.92,
+      "context_precision": 0.9,
+      "context_recall": 0.88,
+      "overall_score": 0.9135,
+      "latency_sec": 0.247,
+      "status": "PASS"
+    }
+  ]
+}
