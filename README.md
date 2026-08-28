@@ -118,8 +118,8 @@ Final Answer → OpenWebUI
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/agentic-rag.git
-cd agentic-rag
+git clone https://github.com/deepthimallu/Agentic-RAG-Application.git
+cd Agentic-RAG-Application
 ```
 
 ### 2. Configure environment
